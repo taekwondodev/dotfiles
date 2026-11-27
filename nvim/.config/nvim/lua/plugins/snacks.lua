@@ -7,8 +7,7 @@ return {
             dashboard = { enabled = true },
             scroll = { enabled = true },
             bufdelete = { enabled = true },
-            -- Directories open the explorer from the autocmd below instead.
-            explorer = { replace_netrw = false },
+            explorer = { enabled = true },
             picker = {
                 sources = {
                     files = { hidden = true },
@@ -40,27 +39,6 @@ return {
                 end
                 return orig_icon(name, cat, icon_opts)
             end
-
-            -- Snacks' replace_netrw shows the explorer before the UI attaches when
-            -- Neovim starts on a directory, which kills neopane 0.2.2's daemon
-            -- ("BadMessage"). Opening it after VimEnter works in both nvim and neopane.
-            vim.api.nvim_create_autocmd("BufEnter", {
-                group = vim.api.nvim_create_augroup("directory_explorer", { clear = true }),
-                callback = function(event)
-                    if event.file == "" or vim.fn.isdirectory(event.file) == 0 then
-                        return
-                    end
-                    local function open()
-                        Snacks.explorer.open({ cwd = event.file })
-                        Snacks.bufdelete.delete(event.buf)
-                    end
-                    if vim.v.vim_did_enter == 1 then
-                        open()
-                    else
-                        vim.api.nvim_create_autocmd("VimEnter", { once = true, callback = vim.schedule_wrap(open) })
-                    end
-                end,
-            })
         end,
         keys = {
             { "<leader>e",        function() Snacks.explorer() end, desc = "Explorer" },
