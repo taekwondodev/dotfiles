@@ -83,3 +83,7 @@ source ~/.orbstack/shell/init2.fish 2>/dev/null || :
 set -gx ANDROID_HOME $HOME/Library/Android/sdk
 
 set -gx CLAUDE_SUBSCRIPTION_DIRECTSDK_COMMAND /Users/taekwondodev/.local/bin/claude
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/Users/taekwondodev/.local/bin" $PATH
