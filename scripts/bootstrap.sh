@@ -42,6 +42,14 @@ install_tree_sitter_cli() {
     cargo install tree-sitter-cli
 }
 
+# Da main su GitHub: la release brew (0.2.3) non ha ancora la fix per l'explorer
+# di snacks all'avvio (spiritledsoftware/neopane#252). Rilanciarlo aggiorna a main.
+install_neopane() {
+    install_rust
+    info "Installazione neopane da GitHub (main)..."
+    cargo install --locked --git https://github.com/spiritledsoftware/neopane --branch main neopane
+}
+
 install_manual() {
     local name=$1 url=$2 prompt=${3:-"Premi Enter quando hai installato $1..."}
     info "$name richiede installazione manuale."
@@ -79,13 +87,13 @@ install_macos() {
     [[ "$(uname -s)" == Darwin ]] || die "Il profilo macos richiede macOS."
     command -v brew &>/dev/null || die "Homebrew non trovato: https://brew.sh"
     info "Installazione dipendenze macOS..."
-    brew tap spiritledsoftware/tap
-    brew install stow git starship neovim fd fastfetch lazygit python3 spiritledsoftware/tap/neopane
+    brew install stow git starship neovim fd fastfetch lazygit python3
     brew install --cask font-jetbrains-mono-nerd-font
     success "Dipendenze installate"
     install_hermes
     install_rust
     install_tree_sitter_cli
+    install_neopane
     install_manual termicons "$TERMICONS_URL"
     install_rex
 }
