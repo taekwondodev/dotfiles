@@ -50,7 +50,7 @@ end
 # Rex greeting: robot-avatar fastfetch in top-level panes large enough for the logo.
 # The exported flag skips shells nested inside one, e.g. nvim's :terminal.
 function fish_greeting
-    set -q REX_SESSION; and not set -q __rex_greeted; or return
+    set -q REX_BLOCK; and not set -q __rex_greeted; or return
     test $COLUMNS -ge 80 -a $LINES -ge 20; or return
     type -q fastfetch; or return
     set -gx __rex_greeted 1
