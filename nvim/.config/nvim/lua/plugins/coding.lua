@@ -2,6 +2,14 @@ local function has_ruff_config(_, ctx)
     return require("config.ruff").has_project_config(ctx.dirname)
 end
 
+local function has_oxfmt_config(_, ctx)
+    return require("config.oxc").has_oxfmt_config(ctx.dirname)
+end
+
+local function no_oxfmt_config(_, ctx)
+    return not require("config.oxc").has_oxfmt_config(ctx.dirname)
+end
+
 return {
 
     -- Better LSP rename with live preview
@@ -71,11 +79,11 @@ return {
                 go = { "gofumpt", "goimports" },
                 c = { "clang_format" },
                 cpp = { "clang_format" },
-                javascript = { "prettier" },
-                typescript = { "prettier" },
-                javascriptreact = { "prettier" },
-                typescriptreact = { "prettier" },
-                json = { "prettier" },
+                javascript = { "oxfmt", "prettier", stop_after_first = true },
+                typescript = { "oxfmt", "prettier", stop_after_first = true },
+                javascriptreact = { "oxfmt", "prettier", stop_after_first = true },
+                typescriptreact = { "oxfmt", "prettier", stop_after_first = true },
+                json = { "oxfmt", "prettier", stop_after_first = true },
                 sh = { "shfmt" },
                 bash = { "shfmt" },
                 fish = { "fish_indent" },
@@ -85,11 +93,19 @@ return {
                 terraform = { "terraform_fmt" },
                 terraform_vars = { "terraform_fmt" },
             },
-            -- Only projects that adopt ruff get rewritten on save; others
-            -- (e.g. OpenStack style) keep their own formatting.
+            -- Only projects that adopt ruff or oxfmt get rewritten by them on save;
+            -- others keep their own formatting (e.g. OpenStack style or prettier).
             formatters = {
                 ruff_fix = { condition = has_ruff_config },
                 ruff_format = { condition = has_ruff_config },
+                oxfmt = {
+                    condition = has_oxfmt_config,
+                    cwd = function(_, ctx)
+                        local oxc = require("config.oxc")
+                        return oxc.find_root(ctx.dirname, oxc.OXFMT_CONFIGS)
+                    end,
+                },
+                prettier = { condition = no_oxfmt_config },
             },
             format_on_save = {
                 timeout_ms = 500,

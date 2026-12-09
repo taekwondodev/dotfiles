@@ -8,3 +8,6 @@ local binaries = { gopls = "gopls", clangd = "clangd", ts_ls = "typescript-langu
 vim.lsp.enable(vim.tbl_filter(function(s)
     return vim.fn.executable(binaries[s] or s) == 1
 end, all_servers))
+
+-- Project-local servers (resolved per workspace via node_modules/.bin in lsp/*.lua)
+vim.lsp.enable("oxlint")
