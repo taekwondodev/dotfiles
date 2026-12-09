@@ -42,12 +42,11 @@ install_tree_sitter_cli() {
     cargo install tree-sitter-cli
 }
 
-# Da main su GitHub: la release brew (0.2.3) non ha ancora la fix per l'explorer
-# di snacks all'avvio (spiritledsoftware/neopane#252). Rilanciarlo aggiorna a main.
+# Tap di terze parti: brew lo carica solo se fidato; si fida del solo formula, non dell'intero tap.
 install_neopane() {
-    install_rust
-    info "Installazione neopane da GitHub (main)..."
-    cargo install --locked --git https://github.com/spiritledsoftware/neopane --branch main neopane
+    info "Installazione neopane (brew)..."
+    brew trust --formula spiritledsoftware/tap/neopane
+    brew install spiritledsoftware/tap/neopane
 }
 
 install_manual() {
