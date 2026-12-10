@@ -24,9 +24,6 @@ map("i", "<C-c>", "<Esc>")
 map({ "n", "v" }, "<D-z>", "u")
 map("i", "<D-z>", "<C-o>u")
 
--- Disable ex mode
-map("n", "Q", "<nop>")
-
 -- Buffers
 map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev buffer" })
 map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "Next buffer" })

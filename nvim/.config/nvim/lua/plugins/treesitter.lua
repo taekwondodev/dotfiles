@@ -27,7 +27,8 @@ return {
                 pattern = "*",
                 callback = function()
                     pcall(vim.treesitter.start)
-                    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    -- A Lua function skips evaluating a Vimscript expression on every indent.
+                    vim.bo.indentexpr = require("nvim-treesitter").indentexpr
                 end,
             })
         end,
