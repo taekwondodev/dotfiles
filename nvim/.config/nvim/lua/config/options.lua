@@ -47,8 +47,20 @@ vim.opt.fillchars = {
     diff = "╱",
     eob = " ",
 }
+-- Undo/redo messages ("1 change; before #12 ...") stay silent; undotree shows history.
+vim.opt.shortmess:append("u")
 
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- Keep the scrolloff margin at the end of the file too.
+vim.o.scrolloffpad = 1
+
+-- Structural folds, from treesitter by default and from the LSP where
+-- it provides folding ranges (see LspAttach). Files open fully unfolded.
+vim.o.foldmethod = "expr"
+vim.o.foldexpr = vim.treesitter.foldexpr
+vim.o.foldtext = ""
+vim.o.foldlevelstart = 99
+
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
     callback = function()
         vim.hl.hl_op({ timeout = 150 })
     end,
@@ -115,6 +127,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
         -- K (hover), references, implementation, code action, etc. use Neovim's
         -- built-in maps; only rename is overridden to get IncRename's live preview.
         map("n", "grn", ":IncRename ", "Rename symbol")
+
+        if client and client:supports_method("textDocument/foldingRange") then
+            local win = vim.api.nvim_get_current_win()
+            vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+            vim.wo[win][0].foldtext = vim.lsp.foldtext
+        end
 
         if vim.lsp.inlay_hint and client and client:supports_method("textDocument/inlayHint") then
             if vim.fn.filereadable(vim.api.nvim_buf_get_name(buf)) == 1 then
