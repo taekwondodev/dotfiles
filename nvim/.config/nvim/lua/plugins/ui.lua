@@ -19,6 +19,8 @@ return {
             vim.cmd.colorscheme("ayu-mirage")
             vim.api.nvim_set_hl(0, "SnacksDashboardHeader", { fg = "#5ccfe6" })
             vim.api.nvim_set_hl(0, "SnacksPickerDirectory", { link = "Normal" })
+            -- Dim only git-ignored paths: ayu styles hidden (dot) paths like ignored ones.
+            vim.api.nvim_set_hl(0, "SnacksPickerPathHidden", { link = "SnacksPickerFile" })
         end,
     },
 
