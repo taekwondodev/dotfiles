@@ -178,3 +178,7 @@ vim.diagnostic.config({
     severity_sort = true,
     float = { border = "rounded", source = true },
 })
+
+if vim.g.neopane == 1 then
+    require("config.neopane").patch_lsp_float()
+end

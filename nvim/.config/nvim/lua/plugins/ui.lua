@@ -65,6 +65,7 @@ return {
                 bottom_search = true,
                 command_palette = true,
                 long_message_to_split = true,
+                lsp_doc_border = true,
             },
         },
         keys = {
@@ -77,6 +78,154 @@ return {
                 vim.cmd([[messages clear]])
             end
             require("noice").setup(opts)
+
+            -- neopane composites in-pane floats without clamping them to the viewport
+            -- and reports external splits at (0, 0), so noice's cursor-relative hover
+            -- (anchor="SE", max_width=120) clips off-screen and its editor-relative
+            -- scrollbar detaches from the popup. Keep cursor-relative popups inside
+            -- the active window with anchor="NW" and anchor scrollbars to their window.
+            if vim.g.neopane == 1 then
+                local NuiView = require("noice.view.nui")
+                local Scrollbar = require("noice.view.scrollbar")
+                local Util = require("noice.util")
+                local neopane = require("config.neopane")
+
+                local orig_update_options = NuiView.update_options
+                function NuiView:update_options()
+                    local rel = self._opts.relative
+                    local is_cursor_popup = self._opts.type == "popup"
+                        and (rel == "cursor" or (type(rel) == "table" and rel.type == "cursor"))
+
+                    orig_update_options(self)
+
+                    if not is_cursor_popup then
+                        return
+                    end
+
+                    local curwin = vim.api.nvim_get_current_win()
+                    if
+                        not vim.api.nvim_win_is_valid(curwin)
+                        or (
+                            self._nui
+                            and (
+                                curwin == self._nui.winid
+                                or (self._nui.border and curwin == self._nui.border.winid)
+                            )
+                        )
+                    then
+                        return
+                    end
+
+                    local size = self._opts.size
+                    if type(size) ~= "table" or type(size.width) ~= "number" or type(size.height) ~= "number" then
+                        return
+                    end
+
+                    local border = self._opts.border or {}
+                    local wrap = self._opts.win_options and self._opts.win_options.wrap and #self._messages > 0
+                    local pos = neopane.clamp_to_win(curwin, size.width, self:height(), {
+                        border = border.style,
+                        padding = border.padding,
+                        min_height = size.min_height,
+                        max_height = size.max_height,
+                        wrap_height = wrap and function(w)
+                            local total = 0
+                            for _, m in ipairs(self._messages) do
+                                for _, l in ipairs(m._lines or {}) do
+                                    total = total + math.max(1, math.ceil(l:width() / w))
+                                end
+                            end
+                            return total
+                        end or nil,
+                    })
+
+                    -- Complex nui borders (any border with padding or text) shift
+                    -- their outer window by -floor(size_delta / 2 + 0.5).
+                    local is_complex = border.padding ~= nil or border.text ~= nil
+                    local shift_col = is_complex and math.floor(pos.delta_w / 2 + 0.5) or 0
+                    local shift_row = is_complex and math.floor(pos.delta_h / 2 + 0.5) or 0
+
+                    self._opts.anchor = "NW"
+                    self._opts.relative = { type = "win", winid = curwin }
+                    self._opts.size.width = pos.width
+                    self._opts.size.height = pos.height
+                    self._opts.position = {
+                        row = pos.row + shift_row,
+                        col = pos.col + shift_col,
+                    }
+                end
+
+                function Scrollbar:update()
+                    if not vim.api.nvim_win_is_valid(self.winnr) then
+                        return self:hide()
+                    end
+
+                    local pad = self.opts.padding or {}
+                    local pad_t = pad.top or 0
+                    local pad_b = pad.bottom or 0
+                    local pad_r = pad.right or 0
+                    local win_w = vim.api.nvim_win_get_width(self.winnr)
+                    local win_h = vim.api.nvim_win_get_height(self.winnr)
+                    local total_h = win_h + pad_t + pad_b
+                    local buf_height = Util.nui.win_buf_height(self.winnr)
+
+                    if self.opts.autohide and total_h >= buf_height then
+                        self:hide()
+                        return
+                    elseif not self.visible then
+                        self:show()
+                        return
+                    end
+
+                    if
+                        not (
+                            self.bar
+                            and self.thumb
+                            and vim.api.nvim_win_is_valid(self.bar.winnr)
+                            and vim.api.nvim_win_is_valid(self.thumb.winnr)
+                        )
+                    then
+                        self:hide()
+                        self:show()
+                        return
+                    end
+
+                    local zindex = vim.api.nvim_win_get_config(self.winnr).zindex or 50
+                    local col = math.max(0, win_w + pad_r - 1)
+                    local row = pad_t > 0 and -pad_t or 0
+
+                    Util.win_apply_config(self.bar.winnr, {
+                        relative = "win",
+                        win = self.winnr,
+                        anchor = "NW",
+                        height = total_h,
+                        width = 1,
+                        col = col,
+                        row = row,
+                        zindex = zindex + 1,
+                    })
+
+                    local thumb_height = math.min(
+                        total_h,
+                        math.max(1, math.floor(total_h * total_h / math.max(1, buf_height) + 0.5))
+                    )
+                    local view = vim.api.nvim_win_call(self.winnr, vim.fn.winsaveview)
+                    local denom = math.max(1, buf_height - total_h + 1)
+                    local pct = math.min(math.max(0, view.topline / denom), 1)
+                    local thumb_offset = math.floor(pct * (total_h - thumb_height) + 0.5)
+
+                    Util.win_apply_config(self.thumb.winnr, {
+                        relative = "win",
+                        win = self.winnr,
+                        anchor = "NW",
+                        width = 1,
+                        height = thumb_height,
+                        row = row + thumb_offset,
+                        col = col,
+                        zindex = zindex + 2,
+                    })
+                end
+            end
         end,
     },
 
