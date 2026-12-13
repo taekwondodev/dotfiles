@@ -57,11 +57,10 @@ function fish_greeting
     fastfetch
 end
 
-# In a Rex pane, nvim runs through neopane: windows become Rex panes, pickers Rex floats.
+# In a Rex pane, nvim runs through neopane (rex-floats keeps splits in-pane, pickers as Rex floats).
 # Options other than -o/-O/-p/-d, and non-terminal stdin, keep plain nvim.
-# `set -U NEOPANE_OFF 1` keeps plain nvim everywhere; `set -eU NEOPANE_OFF` restores neopane.
 function nvim --wraps nvim
-    if set -q REX_BLOCK; and not set -q NEOPANE_OFF; and isatty stdin; and type -q neopane
+    if set -q REX_BLOCK; and isatty stdin; and type -q neopane
         and not string match -qr -- '^-(?![oOpd]$)' $argv
         neopane $argv
     else

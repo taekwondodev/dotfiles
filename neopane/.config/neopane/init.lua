@@ -6,7 +6,6 @@
 -- Escape hatches:
 --   neopane --provider rex    -> built-in Rex provider (splits + floats)
 --   neopane --provider none   -> no pane provider (everything in-pane)
---   set -U NEOPANE_OFF 1      -> plain nvim (in fish)
 
 ---@type neopane.Config
 return {
