@@ -131,6 +131,7 @@ configure_rex() {
     defaults write "$REX_PREFS" Workspace.terminalCursorStyleForced -bool false
     defaults write "$REX_PREFS" Workspace.terminalOptionKeyBehavior -string left
     defaults write "$REX_PREFS" Workspace.terminalCopyOnSelect -bool true
+    defaults write "$REX_PREFS" Workspace.terminalPaddingColor -string extend-always
     "$REX_CLI" config reload
     success "Rex configurato (riaprilo se le preferenze non si aggiornano)"
 }
