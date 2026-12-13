@@ -20,7 +20,7 @@ REX_PREFS="com.superlogical.rex"
 usage() {
     echo "Usage: $0 macos"
     echo ""
-    echo "  macos   — nvim fish rex fastfetch hermes starship vim (brew)"
+    echo "  macos   — nvim fish rex neopane fastfetch hermes starship vim (brew)"
     exit 1
 }
 
@@ -47,6 +47,13 @@ install_neopane() {
     info "Installazione neopane (brew)..."
     brew trust --formula spiritledsoftware/tap/neopane
     brew install spiritledsoftware/tap/neopane
+}
+
+install_rex_floats() {
+    install_rust
+    info "Compilazione helper neopane-rex-floats (cargo)..."
+    cargo install --path "$DOTFILES_DIR/tools/rex-floats" --locked --force
+    success "neopane-rex-floats installato"
 }
 
 install_manual() {
@@ -93,6 +100,7 @@ install_macos() {
     install_rust
     install_tree_sitter_cli
     install_neopane
+    install_rex_floats
     install_manual termicons "$TERMICONS_URL"
     install_rex
 }
@@ -132,7 +140,7 @@ configure_rex() {
 case "$PROFILE" in
     macos)
         install_macos
-        stow_packages nvim fish rex fastfetch hermes starship vim
+        stow_packages nvim fish rex neopane fastfetch hermes starship vim
         configure_rex
         ;;
     *)

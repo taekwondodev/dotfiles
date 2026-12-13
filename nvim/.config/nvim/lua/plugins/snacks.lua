@@ -39,6 +39,54 @@ return {
                 end
                 return orig_icon(name, cat, icon_opts)
             end
+
+            -- neopane lays out in-pane splits 50/50 and does not model `winfixwidth`
+            -- (ADR 0009), stretching the explorer sidebar to half the terminal width.
+            -- Restore Snacks' 40-column sidebar width once neopane adopts or resizes it.
+            if vim.g.neopane == 1 then
+                local sidebar_width = 40
+                local group = vim.api.nvim_create_augroup("neopane_snacks_sidebar_width", { clear = true })
+                local attempts = {}
+
+                local function restore_sidebar_width(reset)
+                    local target = math.min(sidebar_width, math.max(1, vim.o.columns - 10))
+                    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                        local buf = vim.api.nvim_win_get_buf(win)
+                        local cfg = vim.api.nvim_win_get_config(win)
+                        if cfg.external and vim.bo[buf].filetype == "snacks_layout_box" and vim.wo[win].winfixwidth then
+                            if reset then
+                                attempts[win] = 0
+                            end
+                            local w = vim.api.nvim_win_get_width(win)
+                            if w == target then
+                                attempts[win] = 0
+                            elseif (attempts[win] or 0) < 3 then
+                                attempts[win] = (attempts[win] or 0) + 1
+                                vim.api.nvim_win_set_width(win, target)
+                            end
+                        end
+                    end
+                end
+
+                vim.api.nvim_create_autocmd("SafeState", {
+                    group = group,
+                    callback = function()
+                        restore_sidebar_width(false)
+                    end,
+                })
+                vim.api.nvim_create_autocmd("VimResized", {
+                    group = group,
+                    callback = function()
+                        restore_sidebar_width(true)
+                    end,
+                })
+                vim.api.nvim_create_autocmd("WinClosed", {
+                    group = group,
+                    callback = function(ev)
+                        attempts[tonumber(ev.match)] = nil
+                    end,
+                })
+            end
         end,
         keys = {
             { "<leader>e",        function() Snacks.explorer() end, desc = "Explorer" },

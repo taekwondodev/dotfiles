@@ -1,0 +1,20 @@
+[package]
+name = "neopane-rex-floats"
+version = "0.1.0"
+edition = "2024"
+description = "Rex floats-only pane provider helper for neopane"
+publish = false
+
+[[bin]]
+name = "neopane-rex-floats"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
