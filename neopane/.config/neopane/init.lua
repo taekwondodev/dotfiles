@@ -1,6 +1,6 @@
 -- Rex floats-only pane provider for neopane.
 -- Keeps all Neovim splits (snacks.explorer, :vsplit, :split) and tab pages
--- inside the Neovim pane, while opening focusable floats (pickers, harpoon, ...)
+-- inside the Neovim pane, while opening focusable floats (pickers, ...)
 -- as native Rex floating panes.
 --
 -- Escape hatches:

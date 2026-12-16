@@ -529,7 +529,6 @@ return {
                 { "<leader>d", group = "Diagnostics" },
                 { "<leader>f", group = "Find" },
                 { "<leader>g", group = "Git" },
-                { "<leader>h", group = "Harpoon" },
                 { "<leader>q", group = "Session" },
                 { "[", group = "Prev" },
                 { "]", group = "Next" },
